@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { ArrowUp } from "lucide-react";
-import { scrollToId } from "../lib/scroll";
+import { scrollToTop } from "../lib/router";
 
 export function BackToTop() {
   const { scrollY } = useScroll();
@@ -12,7 +12,7 @@ export function BackToTop() {
       {show && (
         <motion.button
           className="to-top"
-          onClick={() => scrollToId("home")}
+          onClick={() => scrollToTop(true)}
           aria-label="Back to top"
           initial={{ opacity: 0, scale: 0.6, rotate: -90 }}
           animate={{ opacity: 1, scale: 1, rotate: 0 }}

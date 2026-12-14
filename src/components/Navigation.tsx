@@ -1,14 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { FileText, Menu, X } from "lucide-react";
-import { contact, sections } from "../data/sections";
+import { chapters, contact, sections } from "../data/sections";
 import { useActiveSection } from "../hooks/useActiveSection";
-import { scrollToId } from "../lib/scroll";
+import { Link } from "../lib/router";
 import { Sparkle } from "./Decor";
 
-export function Navigation() {
-  const ids = useMemo(() => sections.map((s) => s.id), []);
-  const active = useActiveSection(ids);
+const homeIds = ["home", "about", "contents"];
+
+export function Navigation({ path }: { path: string }) {
+  const ids = useMemo(() => (path === "/" ? homeIds : []), [path]);
+  const scrolled = useActiveSection(ids);
+  const active = path === "/" ? scrolled : chapters.find((c) => c.path === path)?.id;
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
   const { scrollY } = useScroll();
@@ -26,17 +29,14 @@ export function Navigation() {
   }, [open]);
 
   const current = sections.find((s) => s.id === active);
-  const go = (id: string) => {
-    setOpen(false);
-    scrollToId(id);
-  };
+  useEffect(() => setOpen(false), [path]);
 
   return (
     <>
       <motion.header className="nav" animate={{ y: hidden ? "-120%" : "0%" }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>
-        <a href="#home" className={`nav__pill nav__brand ${active === "home" ? "is-hidden" : ""}`} onClick={(e) => { e.preventDefault(); go("home"); }}>
+        <Link to="/" className={`nav__pill nav__brand ${active === "home" ? "is-hidden" : ""}`}>
           ★ ANANYA SINGHA
-        </a>
+        </Link>
         <AnimatePresence mode="wait">
           {current && current.id !== "home" && (
             <motion.span
@@ -81,10 +81,10 @@ export function Navigation() {
               <ul>
                 {sections.map((s, i) => (
                   <motion.li key={s.id} initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.05 + i * 0.035 }}>
-                    <a href={`#${s.id}`} className={active === s.id ? "is-active" : ""} aria-current={active === s.id ? "true" : undefined} onClick={(e) => { e.preventDefault(); go(s.id); }}>
+                    <Link to={s.path} className={active === s.id ? "is-active" : ""} aria-current={active === s.id ? "true" : undefined} onClick={() => setOpen(false)}>
                       <span className="menu__num" style={{ background: s.color }}>{s.num ?? "★"}</span>
                       {s.label}
-                    </a>
+                    </Link>
                   </motion.li>
                 ))}
               </ul>

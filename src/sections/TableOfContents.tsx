@@ -2,7 +2,8 @@ import { motion } from "motion/react";
 import { Pill } from "../components/Decor";
 import { FitTitle } from "../components/FitTitle";
 import { Box, Page, T } from "../components/Stage";
-import { scrollToId } from "../lib/scroll";
+import { sectionById } from "../data/sections";
+import { Link } from "../lib/router";
 
 const rows = [
   { num: "01", label: "Typography", id: "typography", color: "#eb6213", y: 100 },
@@ -35,13 +36,13 @@ export function TableOfContents() {
                   viewport={{ once: true, amount: 0.3 }}
                   transition={{ delay: 0.08 * i, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
                 >
-                  <a href={`#${r.id}`} className="toc__row" onClick={(e) => { e.preventDefault(); scrollToId(r.id); }}>
+                  <Link to={sectionById(r.id)!.path} className="toc__row">
                     <span className="toc__num" style={{ background: r.color }}>
                       <T as="span" s={24} m={19}>{r.num}</T>
                     </span>
                     <T as="span" s={24} m={20} className="toc__label">{r.label}</T>
                     <span className="toc__go" aria-hidden="true">→</span>
-                  </a>
+                  </Link>
                 </motion.li>
               ))}
             </ol>
